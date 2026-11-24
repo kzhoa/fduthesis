@@ -1,0 +1,204 @@
+% !TeX program = xelatex
+% A LaTeX thesis template for Fudan University.
+% Author：qq
+% SPDX-FileCopyrightText: 2026 qq
+% SPDX-License-Identifier: GPL-3.0-only
+%
+% 在本目录运行 latexmk -xelatex main.tex，自动更新目录、交叉引用和参考文献。
+
+% 使用项目内的宋体时，取消下一行注释，并填入实际路径和文件名（区分大小写）。
+% \AddToHook{fduthesis/cjk-font}{\setCJKmainfont[Path=fonts/,FontIndex=0,AutoFakeBold=2]{simsun.ttc}}
+\documentclass{fduthesis}
+
+% 在 PDF 末尾生成书脊打印页。
+% \makespine
+
+\usepackage{amsmath}
+% 中文字号换算为 TeX pt 后常有小数，按实际字号缩放数学扩展字体。
+\DeclareFontShape{OMX}{cmex}{m}{n}{<-7.5>cmex7<7.5-8.5>cmex8<8.5-9.5>cmex9<9.5->cmex10}{}
+
+\usepackage{booktabs}
+
+% algorithm.sty 的版权注释使用 Latin-1，加载完毕后恢复 XeTeX 的自动编码检测。
+\ifdefined\XeTeXdefaultencoding
+  \AddToHook{file/algorithm.sty/before}{\XeTeXdefaultencoding "ISO-8859-1"\relax}
+  \AddToHook{file/algorithm.sty/after}{\XeTeXdefaultencoding "auto"\relax}
+\fi
+\usepackage{algorithm,algpseudocode}
+
+\usepackage{listings}
+% 显示代码行号：取消下一行注释。
+% \lstset{numbers=left}
+% 启用语法高亮：取消下一行注释，并在代码清单中指定 language（如 Python）。
+% \lstset{keywordstyle=\color{blue},keywordstyle=[2]\color{blue},commentstyle=\itshape,stringstyle=\color{red}}
+
+% 参考文献后端二选一，并在正文结束处启用对应的输出命令。
+% 默认使用 BibTeX
+\usepackage[uppercasefamily=false]{gbt7714}
+\bibliographystyle{gbt7714-2025-numeric}
+
+% 启用 biblatex + Biber， 取消下两行的注释，并在正文结束处启用 \printbibliography。
+% \usepackage[backend=biber,style=gb7714-2025]{biblatex}
+% \addbibresource{reference.bib}
+
+\fdusetup{
+  % 正文页码默认从 1 起编。取消下一行注释可从 i 起编。
+  % main-page-numbering = roman,
+  % 页眉样式可改为 centered（章标题居中）或 outer（正文页眉靠外侧）。
+  header-style = alternating,
+  %
+  % 图表编号默认使用点号（图 1.1）。改用短横线时，取消下一行注释。
+  % figure-table-separator = hyphen,
+  % 正文和附录的公式编号统一使用点号。改用短横线时，取消下一行注释。
+  % equation-separator = hyphen,
+  %
+  % 学位类别：学术学位填 academic，专业学位填 professional。
+  type = academic,
+  % 学位层次：本科填 bachelor，硕士填 master，博士填 doctor。
+  degree = doctor,
+  %
+  title = {有序数组查找的比较次数分析},
+  title-en = {Comparison Counts for Search in Sorted Arrays},
+  %
+  author = {张三}, student-id = {123456789},
+  % 同等学力人员填“同等学力人员”，其他学生填 none。“英文项目”由 lang=en 自动添加。
+  student-category = none,
+  %
+  supervisor = {李四}, supervisor-title = {教授},
+  committee = {李四教授, 王五副教授},
+  %
+  major = {计算机科学与技术}, department = {计算与智能创新学院},
+  date = {2026\hspace{0.5em}年\hspace{0.5em}6\hspace{0.5em}月\hspace{0.5em}30\hspace{0.5em}日},
+  % 中图分类号。请到 https://www.clcindex.com/ 按论文主题查询。
+  clc = {TP301},
+  %
+  keywords = {有序数组, 二分查找, 算法分析},
+  keywords-en = {sorted arrays, binary search, algorithm analysis},
+  %
+  % 非涉密论文填 none，封面不显示密级；涉密论文填写经核定的密级和保密期限。
+  secret-level = {none},
+}
+
+\begin{document}
+
+% --- 前置部分 ---
+\frontmatter
+
+% 封面
+\makecoverpage
+% 指导小组
+\makecommittee
+
+% 目录
+% 若希望目录只列到“一级节标题”（如 1.1），取消下一行注释
+% \setcounter{tocdepth}{1}
+\tableofcontents
+
+% 中文摘要
+\begin{fdusummary}
+在升序数组中定位一个键，二分查找可以不断排除一半的候选元素，顺序查找却可能在第一步就命中。哪一种方法平均比较的次数更少，取决于查询落在数组的什么位置。本文固定一个含七个互异整数的数组，以目标键和被访问元素的一次三路比较为单位，逐键记录两种算法的查找路径。由判定树可知，二分查找最多比较三次；若七个键等概率出现，顺序查找与二分查找的平均比较次数分别为 $4$ 和 $17/7$。随后保持数组顺序不变，逐步提高首键的查询概率，并将其余查询均匀分配给另外六个键。两种方法的平均代价在首键概率达到 $13/25$ 时相等，超过这一比例后，顺序查找的平均比较次数更少。最后用空数组、边界命中与查找失败三类输入核对实现，区分返回下标和比较次数这两个容易混淆的量。
+\end{fdusummary}
+
+% 英文摘要
+\begin{fdusummaryen}
+Binary search halves the candidate interval after each unsuccessful comparison, yet a
+linear scan can find its target on the first probe. We compare the two methods on a
+sorted array of seven distinct keys, counting one three-way comparison per probe.
+With uniformly distributed successful queries, a linear scan takes four comparisons
+on average, against $17/7$ for binary search. We then assign probability $p$ to the
+first key and divide the remaining probability equally among the other six keys.
+The expected costs coincide at $p=13/25$. Above that threshold the linear scan uses
+fewer comparisons, even though binary search still has the smaller worst-case cost.
+Boundary cases illustrate how to distinguish a valid index of zero from a failed lookup.
+\end{fdusummaryen}
+
+% 图表清单页
+\listoffigures
+\listoftables
+
+%--- 进入正文 ---
+\mainmatter
+% 如需隐藏每章首页的页眉和横线，取消下一行注释。页脚保留页码。
+% \ctexset{chapter/pagestyle=plain}
+
+\input{chapters/ch1.tex}
+\input{chapters/ch2.tex}
+\input{chapters/ch3.tex}
+
+% --- 正文结束 ---
+
+% 参考文献：按导言区选用的后端启用其中一行。
+\bibliography{reference} % 默认使用 BibTeX
+% \printbibliography    % 启用 biblatex + Biber
+
+% 进入附录，章编号改用 A、B、C……
+\appendix
+\chapter{计算与实现核对}\label{app:average}
+\section{等概率情形的逐层求和}
+假设每次查询都成功，且七个键被查询的概率均为 $1/7$。
+顺序查找的平均比较次数为 $(1+2+3+4+5+6+7)/7=4$。
+在二分查找判定树中，第一、二、三层各有一、二、四个节点，
+故平均比较次数为 $(1\times1+2\times2+4\times3)/7=17/7$。
+
+\section{边界输入与返回值}
+代码~\ref{lst:binary-search} 使用闭区间。循环开始时，如果目标存在，它的下标必在
+$[l,r]$ 内。当区间缩成单个位置时仍须比较一次，因此循环条件包含等号。
+若某一轮未命中，更新后的区间至少少一个元素；当左端点超过右端点，函数返回
+\texttt{None}。这个约定使调用者能够区分查询失败与恰好命中下标 0。
+
+\begin{lstlisting}[language=Python,caption={二分查找的 Python 实现},label={lst:binary-search}]
+def binary_search(keys, target):
+    lo, hi = 0, len(keys) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if keys[mid] == target:
+            return mid
+        if keys[mid] < target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return None
+\end{lstlisting}
+
+\section{按预期结果检查实现}
+表~\ref{tab:boundary} 给出四个可直接传入函数的例子。最后一例查询两个相邻键之间的值：
+先比较 3，再比较 1，随后区间变空。返回值与空数组一样，走到返回语句的路径却不同。
+\begin{table}[htbp]
+  \centering
+  \caption{二分查找的边界输入与预期结果}\label{tab:boundary}
+  \begin{tabular}{llccc}
+    \toprule
+    情形 & 输入数组 & 目标键 & 返回值 & 访问元素次数 \\
+    \midrule
+    空数组   & $[\,]$  & 2 & \texttt{None} & 0 \\
+    命中首键 & $[1,3,5]$ & 1 & 0 & 2 \\
+    命中末键 & $[1,3,5]$ & 5 & 2 & 2 \\
+    键间缺值 & $[1,3,5]$ & 2 & \texttt{None} & 2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+代码~\ref{lst:boundary-tests} 可接在函数定义之后运行。断言分别检查返回值的含义和
+成功时的具体下标。如果把循环条件从 $l\le r$ 改成 $l<r$，查找会跳过最后一个候选位置，
+两个端点用例就会暴露这一错误。
+
+\begin{lstlisting}[language=Python,caption={边界输入的断言检查},label={lst:boundary-tests}]
+keys = [1, 3, 5]
+assert binary_search([], 2) is None
+assert binary_search(keys, 1) == 0
+assert binary_search(keys, 5) == 2
+assert binary_search(keys, 2) is None
+\end{lstlisting}
+
+% 附录结束，切换到无编号的后置部分
+\backmatter
+
+% 致谢
+\begin{acknowledgements}
+感谢导师对查找算法示例和图表表达提出的建议。
+\end{acknowledgements}
+
+% 声明页
+\makeauthorization
+
+\end{document}
